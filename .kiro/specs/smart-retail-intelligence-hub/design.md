@@ -234,55 +234,58 @@ graph LR
 5. **Early Warning:** Flags trends 2-3 weeks before mainstream adoption with 75%+ confidence scores
 6. **Opportunity Notification:** Delivers alerts within 24 hours of identification via multi-channel system
 
-### Alert and Notification System
+### Security and Compliance System
 
-**Purpose:** Provides real-time, multi-channel notification delivery for price changes, market opportunities, and security incidents with guaranteed delivery times and comprehensive audit trails.
+**Purpose:** Ensures comprehensive data protection, regulatory compliance, and security monitoring with encryption, authentication, audit trails, and automated incident response capabilities.
 
 **Core Components:**
-- `AlertOrchestrator`: Central coordination for all alert types with priority-based routing
-- `NotificationChannels`: Multi-channel delivery system supporting email, SMS, and in-app notifications
-- `DeliveryTracker`: Monitors notification delivery success and retry mechanisms
-- `AlertTemplateEngine`: Customizable alert formatting for different user roles and preferences
-- `EscalationManager`: Handles failed deliveries and escalation procedures
+- `EncryptionManager`: Handles all data encryption for transit (TLS 1.3+) and rest (AES-256)
+- `AuthenticationService`: Multi-factor authentication with OAuth 2.0 and JWT token management
+- `AccessControlManager`: Role-based access control with granular permission management
+- `AuditLogger`: Comprehensive logging of all user actions and system changes with timestamps
+- `SecurityMonitor`: Real-time threat detection and automated incident response
+- `ComplianceValidator`: Automated compliance checking for GDPR, CCPA, and SOC 2 Type II
 
-**Alert Types and Timing Requirements:**
-- **Price Change Alerts:** 5-minute delivery guarantee from competitor price detection
-- **Market Opportunity Alerts:** 24-hour delivery window for emerging trend notifications  
-- **Security Incident Alerts:** 15-minute delivery to administrators for critical security events
-- **Forecast Accuracy Alerts:** Immediate notification when ML model accuracy drops below 80%
-- **System Performance Alerts:** Real-time notifications for auto-scaling events and capacity thresholds
-
-**Multi-Channel Architecture:**
+**Security Architecture:**
 ```mermaid
 graph TB
-    A[Alert Trigger] --> B[Alert Orchestrator]
-    B --> C[Priority Assessment]
-    C --> D[Channel Selection]
-    D --> E[Email Service]
-    D --> F[SMS Gateway]
-    D --> G[In-App Notifications]
-    E --> H[Delivery Tracking]
-    F --> H
-    G --> H
-    H --> I[Retry Logic]
-    H --> J[Escalation Manager]
+    A[User Request] --> B[Load Balancer with WAF]
+    B --> C[API Gateway]
+    C --> D[Authentication Service]
+    D --> E[Authorization Check]
+    E --> F[Application Services]
+    F --> G[Encryption Manager]
+    G --> H[Data Layer]
+    I[Security Monitor] --> J[Threat Detection]
+    J --> K[Incident Response]
+    K --> L[Alert System]
+    M[Audit Logger] --> N[Compliance Validator]
+    N --> O[Audit Reports]
 ```
 
-**Technical Implementation:**
-- **Message Queue:** Apache Kafka for reliable alert queuing with guaranteed delivery
-- **Email Service:** Integration with SendGrid/AWS SES with template management
-- **SMS Gateway:** Twilio integration with international delivery support
-- **In-App Notifications:** WebSocket connections for real-time dashboard updates
-- **Retry Logic:** Exponential backoff with maximum 3 retry attempts per channel
-- **Audit Trail:** Complete logging of all alert attempts, deliveries, and failures
+**Security Features:**
+- **Data Encryption:** TLS 1.3+ for all data in transit, AES-256 for data at rest
+- **Multi-Factor Authentication:** Support for TOTP, SMS, and hardware tokens
+- **Access Control:** Role-based permissions with principle of least privilege
+- **Session Management:** Secure session handling with automatic timeout and rotation
+- **Threat Detection:** Real-time monitoring for suspicious activities and intrusion attempts
+- **Incident Response:** Automated response procedures with 15-minute administrator notification
 
-**Performance Specifications:**
-- Deliver price change alerts within 5 minutes of detection
-- Notify users of market opportunities within 24 hours
-- Alert administrators of security incidents within 15 minutes
-- Support simultaneous delivery across all configured channels
-- Maintain 99.9% delivery success rate with comprehensive retry mechanisms
-- Provide real-time delivery status tracking and failure notifications
+**Compliance Implementation:**
+- **GDPR Compliance:** Data subject rights, consent management, and data portability
+- **CCPA Compliance:** Consumer privacy rights and data disclosure requirements
+- **SOC 2 Type II:** Security, availability, processing integrity, confidentiality controls
+- **Audit Trails:** Complete logging with tamper-proof storage and retention policies
+- **Data Governance:** Classification, retention, and deletion policies for all data types
+
+**Technical Specifications:**
+- Encrypt all data in transit using TLS 1.3 or higher encryption standards
+- Encrypt all data at rest using AES-256 encryption with proper key management
+- Support multi-factor authentication for all user authentication scenarios
+- Log all data access attempts with timestamps, user identification, and access details
+- Perform automated security scans daily with vulnerability assessment
+- Notify administrators within 15 minutes of any detected security incidents
+- Maintain comprehensive audit trails for compliance reporting and forensic analysis
 
 ## Data Models
 
@@ -292,15 +295,19 @@ graph TB
 ```json
 {
   "productId": "string",
-  "asin": "string",
+  "asin": "string", 
   "title": "string",
   "category": "string",
   "brand": "string",
+  "description": "string",
   "attributes": {
     "size": "string",
-    "color": "string",
-    "weight": "number"
+    "color": "string", 
+    "weight": "number",
+    "dimensions": "object"
   },
+  "competitorCount": "number",
+  "monitoringStatus": "boolean",
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
@@ -310,14 +317,18 @@ graph TB
 ```json
 {
   "priceId": "string",
-  "productId": "string",
+  "productId": "string", 
   "sellerId": "string",
+  "sellerName": "string",
   "price": "decimal",
   "currency": "string",
   "availability": "boolean",
+  "stockLevel": "number",
   "shippingCost": "decimal",
+  "promotions": ["string"],
   "timestamp": "timestamp",
-  "source": "string"
+  "source": "string",
+  "dataQuality": "string"
 }
 ```
 
@@ -327,11 +338,15 @@ graph TB
   "forecastId": "string",
   "productId": "string",
   "forecastDate": "date",
+  "forecastHorizon": "number",
   "predictedDemand": "number",
   "confidenceInterval": {
     "lower": "number",
-    "upper": "number"
+    "upper": "number",
+    "confidence": "decimal"
   },
+  "seasonalAdjustment": "number",
+  "externalSignals": ["string"],
   "modelVersion": "string",
   "accuracy": "decimal",
   "createdAt": "timestamp"
@@ -347,10 +362,107 @@ graph TB
   "description": "string",
   "confidenceScore": "decimal",
   "impactScore": "decimal",
+  "revenueEstimate": "decimal",
   "detectedAt": "timestamp",
   "peakPrediction": "timestamp",
+  "leadTime": "number",
   "relatedProducts": ["string"],
-  "dataSource": ["string"]
+  "dataSource": ["string"],
+  "sentimentScore": "decimal",
+  "searchVolume": "number"
+}
+```
+
+**Alert Entity:**
+```json
+{
+  "alertId": "string",
+  "alertType": "string",
+  "priority": "string",
+  "userId": "string",
+  "productId": "string",
+  "title": "string",
+  "message": "string",
+  "channels": ["string"],
+  "deliveryStatus": {
+    "email": "string",
+    "sms": "string", 
+    "inApp": "string"
+  },
+  "createdAt": "timestamp",
+  "deliveredAt": "timestamp",
+  "acknowledgedAt": "timestamp"
+}
+```
+
+**User Preferences Entity:**
+```json
+{
+  "userId": "string",
+  "role": "string",
+  "dashboardLayout": "object",
+  "alertPreferences": {
+    "priceChanges": "boolean",
+    "marketOpportunities": "boolean",
+    "forecastAlerts": "boolean",
+    "channels": ["string"],
+    "frequency": "string"
+  },
+  "reportSettings": {
+    "autoGenerate": "boolean",
+    "frequency": "string",
+    "format": "string",
+    "recipients": ["string"]
+  },
+  "pricingStrategy": {
+    "minMargin": "decimal",
+    "maxDiscount": "decimal",
+    "competitorBuffer": "decimal",
+    "rules": ["object"]
+  },
+  "updatedAt": "timestamp"
+}
+```
+
+**Audit Log Entity:**
+```json
+{
+  "logId": "string",
+  "userId": "string",
+  "sessionId": "string",
+  "action": "string",
+  "resource": "string",
+  "resourceId": "string",
+  "details": "object",
+  "ipAddress": "string",
+  "userAgent": "string",
+  "timestamp": "timestamp",
+  "success": "boolean",
+  "errorMessage": "string"
+}
+```
+
+**Performance Metrics Entity:**
+```json
+{
+  "metricId": "string",
+  "userId": "string",
+  "productId": "string",
+  "metricType": "string",
+  "period": "string",
+  "value": "decimal",
+  "baseline": "decimal",
+  "improvement": "decimal",
+  "roiCalculation": {
+    "investment": "decimal",
+    "return": "decimal",
+    "percentage": "decimal"
+  },
+  "benchmarkComparison": {
+    "industryAverage": "decimal",
+    "percentile": "number"
+  },
+  "calculatedAt": "timestamp"
 }
 ```
 
@@ -358,25 +470,65 @@ graph TB
 
 **Time Series Data (InfluxDB):**
 - Measurement: `price_points`
-  - Tags: product_id, seller_id, category
-  - Fields: price, shipping_cost, availability
+  - Tags: product_id, seller_id, category, source
+  - Fields: price, shipping_cost, availability, stock_level, data_quality_score
   - Time: timestamp with nanosecond precision
+  - Retention: 24 months for detailed data, 5 years for aggregated data
 
 - Measurement: `demand_metrics`
-  - Tags: product_id, forecast_model
-  - Fields: predicted_demand, actual_demand, accuracy
+  - Tags: product_id, forecast_model, forecast_horizon
+  - Fields: predicted_demand, actual_demand, accuracy, confidence_lower, confidence_upper
   - Time: forecast_date
+  - Retention: 36 months for model performance tracking
+
+- Measurement: `system_performance`
+  - Tags: service_name, instance_id, region
+  - Fields: response_time, throughput, error_rate, cpu_usage, memory_usage
+  - Time: measurement_timestamp
+  - Retention: 90 days for detailed metrics, 2 years for aggregated
+
+- Measurement: `market_signals`
+  - Tags: signal_type, category, source
+  - Fields: signal_strength, sentiment_score, search_volume, social_mentions
+  - Time: signal_timestamp
+  - Retention: 12 months for trend analysis
 
 **Document Data (MongoDB):**
-- Collection: `products` - Product catalog and metadata
-- Collection: `market_trends` - Trend analysis results
-- Collection: `competitor_intelligence` - Competitor strategy data
-- Collection: `user_preferences` - Dashboard configurations and alerts
+- Collection: `products` - Product catalog with metadata, competitor mapping, and monitoring configuration
+- Collection: `market_trends` - Trend analysis results with confidence scores and revenue estimates
+- Collection: `competitor_intelligence` - Competitor strategy data and market positioning analysis
+- Collection: `user_preferences` - Dashboard configurations, alert settings, and pricing strategies
+- Collection: `alerts` - Alert history with delivery status and acknowledgment tracking
+- Collection: `reports` - Generated reports with metadata and access permissions
+- Collection: `ml_models` - Model versions, performance metrics, and training configurations
+
+**Relational Data (PostgreSQL):**
+- Table: `users` - User accounts, roles, and authentication information
+- Table: `audit_logs` - Comprehensive audit trail with full action tracking
+- Table: `sessions` - Active user sessions with security monitoring
+- Table: `api_keys` - External API credentials and rate limiting configuration
+- Table: `system_config` - Platform configuration and feature flags
 
 **Caching Strategy (Redis):**
 - Key Pattern: `price:{product_id}` - Latest price data (TTL: 15 minutes)
 - Key Pattern: `forecast:{product_id}:{date}` - Demand forecasts (TTL: 24 hours)
 - Key Pattern: `trends:{category}` - Active trends by category (TTL: 1 hour)
+- Key Pattern: `alerts:{user_id}` - User-specific alert queue (TTL: 7 days)
+- Key Pattern: `session:{session_id}` - User session data (TTL: 24 hours)
+- Key Pattern: `metrics:{metric_type}:{period}` - Aggregated performance metrics (TTL: 6 hours)
+
+**Data Partitioning Strategy:**
+- **Time-based Partitioning:** Price and demand data partitioned by month for optimal query performance
+- **Category-based Partitioning:** Product data partitioned by category for parallel processing
+- **Geographic Partitioning:** User data partitioned by region for compliance and performance
+- **Archive Strategy:** Automated data archival to cold storage after 24 months with retrieval capabilities
+
+**Backup and Recovery:**
+- **Real-time Replication:** Multi-region replication for disaster recovery
+- **Automated Backups:** Daily full backups with 4-hour incremental backups
+- **Point-in-time Recovery:** 30-day recovery window for all critical data
+- **Backup Validation:** Automated backup integrity testing and restoration verification
+- **Compliance Retention:** 7-year retention for audit logs and financial data
 
 ## Correctness Properties
 
@@ -571,41 +723,76 @@ graph TB
 ### Error Classification and Response Strategy
 
 **Data Source Failures:**
-- **Temporary Unavailability:** Switch to cached data for up to 4 hours, continue operations with degraded freshness
-- **Permanent Source Loss:** Activate backup data sources, notify administrators, update monitoring configurations
-- **Rate Limiting:** Implement exponential backoff, distribute requests across time windows, use multiple API keys
+- **Temporary Unavailability:** Switch to cached data for up to 4 hours, continue operations with degraded freshness, maintain service continuity
+- **Permanent Source Loss:** Activate backup data sources, notify administrators within 15 minutes, update monitoring configurations automatically
+- **Rate Limiting:** Implement exponential backoff with jitter, distribute requests across time windows, use multiple API keys and proxy rotation
+- **Authentication Failures:** Automatic credential refresh, fallback to alternative authentication methods, alert security team for investigation
+- **Data Quality Issues:** Automatic flagging and quarantine of invalid data, continue operations with validated cached data, trigger data quality alerts
 
 **Model Performance Degradation:**
-- **Accuracy Drop:** Automatic model retraining triggered when accuracy falls below 80%
-- **Prediction Failures:** Fallback to ensemble models, use historical averages as baseline
-- **Training Failures:** Alert ML engineers, rollback to previous model version, investigate data quality
+- **Accuracy Drop:** Automatic model retraining triggered when accuracy falls below 80%, fallback to ensemble predictions during retraining
+- **Prediction Failures:** Switch to ensemble models, use historical averages as baseline, maintain service availability with degraded accuracy
+- **Training Failures:** Alert ML engineers within 15 minutes, rollback to previous model version, investigate data quality and infrastructure issues
+- **Feature Pipeline Failures:** Activate backup feature calculation methods, use cached feature values, maintain prediction capabilities
+- **Model Serving Errors:** Load balancer failover to healthy model instances, automatic instance replacement, maintain prediction SLA
 
 **System Performance Issues:**
-- **High Latency:** Auto-scale resources, activate performance monitoring, implement circuit breakers
-- **Memory/Storage Limits:** Automatic resource provisioning, data archival processes, alert administrators
-- **Database Failures:** Failover to read replicas, activate backup systems, implement graceful degradation
+- **High Latency:** Auto-scale resources within 2 seconds, activate performance monitoring alerts, implement circuit breakers for external calls
+- **Memory/Storage Limits:** Automatic resource provisioning when 80% capacity reached, data archival processes, administrator alerts for capacity planning
+- **Database Failures:** Failover to read replicas within 30 seconds, activate backup systems, implement graceful degradation with cached data
+- **Network Partitions:** Maintain service availability in each partition, queue operations for synchronization, implement eventual consistency
+- **Load Balancer Failures:** DNS failover to backup load balancers, health check automation, maintain service availability
 
 **Security Incidents:**
-- **Authentication Failures:** Lock accounts after failed attempts, require MFA reset, log all attempts
-- **Data Breaches:** Immediate system isolation, forensic logging, regulatory notification procedures
-- **Unauthorized Access:** Real-time blocking, security team alerts, audit trail preservation
+- **Authentication Failures:** Lock accounts after 5 failed attempts, require MFA reset, log all attempts with IP tracking and geolocation
+- **Data Breaches:** Immediate system isolation, forensic logging activation, regulatory notification procedures within required timeframes
+- **Unauthorized Access:** Real-time IP blocking, security team alerts within 15 minutes, audit trail preservation and analysis
+- **DDoS Attacks:** Automatic traffic filtering, rate limiting activation, CDN protection engagement, maintain service availability
+- **Malware Detection:** Immediate system quarantine, security scanning activation, incident response team notification
+
+**Business Logic Errors:**
+- **Pricing Constraint Violations:** Reject recommendations that violate user-defined constraints, alert users of constraint conflicts
+- **Inventory Calculation Errors:** Validate inventory recommendations against business rules, provide alternative suggestions
+- **Report Generation Failures:** Retry with simplified parameters, provide partial results, notify users of limitations
+- **Alert Delivery Failures:** Retry across all configured channels, escalate to administrators, maintain delivery audit trail
 
 ### Resilience Patterns
 
 **Circuit Breaker Pattern:**
-- Protect external API calls with configurable failure thresholds
-- Automatic recovery testing with exponential backoff
-- Graceful degradation when services are unavailable
+- Protect external API calls with configurable failure thresholds (5 failures in 60 seconds)
+- Automatic recovery testing with exponential backoff (starting at 30 seconds, max 10 minutes)
+- Graceful degradation when services are unavailable (cached data, simplified functionality)
+- Health check endpoints for monitoring circuit breaker status and automatic recovery
 
 **Retry Logic:**
-- Exponential backoff for transient failures
-- Maximum retry limits to prevent infinite loops
-- Dead letter queues for persistent failures
+- Exponential backoff for transient failures (base delay 100ms, max delay 30 seconds)
+- Maximum retry limits to prevent infinite loops (3 retries for API calls, 5 for database operations)
+- Dead letter queues for persistent failures with manual intervention capabilities
+- Jitter addition to prevent thundering herd problems during recovery
 
 **Bulkhead Pattern:**
-- Isolate critical services to prevent cascade failures
-- Resource pools for different service tiers
-- Independent scaling for each service component
+- Isolate critical services to prevent cascade failures (separate thread pools, connection pools)
+- Resource pools for different service tiers (premium users get dedicated resources)
+- Independent scaling for each service component (pricing, forecasting, analytics)
+- Failure isolation boundaries to contain errors within specific service domains
+
+**Timeout Management:**
+- Aggressive timeouts for external API calls (5 seconds for pricing data, 10 seconds for social media)
+- Database query timeouts with automatic query optimization (500ms for 95% of queries)
+- User request timeouts with progress indicators (30 seconds for reports, 3 seconds for dashboard)
+- Background job timeouts with automatic retry and escalation procedures
+
+**Data Consistency Patterns:**
+- Eventual consistency for non-critical data with conflict resolution strategies
+- Strong consistency for financial and pricing data with distributed transactions
+- Saga pattern for multi-service transactions with compensation logic
+- Event sourcing for audit trails and data recovery capabilities
+
+**Monitoring and Alerting:**
+- Real-time health checks for all critical components with automated failover
+- Performance threshold monitoring with predictive alerting (trend analysis)
+- Error rate monitoring with automatic escalation procedures
+- Capacity monitoring with proactive scaling triggers (80% threshold for auto-scaling)
 
 ## Testing Strategy
 
